@@ -99,7 +99,7 @@ def test_compact_layout(chart, use_default_style):
             scale = ax.collections[0].colorbar.ax.get_xticklabels()
             assert len(scale) == 7
             years = ax.get_yticklabels()
-            assert len(years) > 1
+            assert len(years) == len(data)
             for tick in years:
                 row = int(tick.get_position()[1])
                 assert tick.get_text() == str(data.index[row].year)

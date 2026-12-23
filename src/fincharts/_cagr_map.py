@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 from matplotlib import colormaps, colors
 from matplotlib.axes import Axes
+from matplotlib.axis import Axis
 from matplotlib.ticker import FixedLocator
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes  # type: ignore[import-untyped]
 
@@ -123,12 +124,23 @@ def cagr_map(
 
 
 class _YearLocator(FixedLocator):
-    """Keep labels centered on rows as the available height changes."""
+    """Fit every year label to its row when the figure is resized."""
+
+    _font_size: float | None = None
+    _last_size: float | None = None
 
     def tick_values(self, vmin: float, vmax: float) -> Sequence[float]:
         rows = super().tick_values(vmin, vmax)
-        if self.axis is None:
+        if not isinstance(self.axis, Axis) or len(rows) == 0:
             return rows
-        capacity = max(1, self.axis.get_tick_space())
-        step = max(1, int(np.ceil(len(rows) / capacity)))
-        return rows[::step]
+        ticks = self.axis.get_major_ticks(len(rows))
+        current = float(ticks[0].label1.get_fontsize())
+        if self._font_size is None or current != self._last_size:
+            self._font_size = current
+        ax = self.axis.axes
+        row_height = ax.bbox.height * 72 / ax.figure.dpi / len(rows)
+        size = min(self._font_size, max(1.0, row_height * 0.8))
+        self._last_size = size
+        for tick in ticks:
+            tick.label1.set_fontsize(size)
+        return rows
