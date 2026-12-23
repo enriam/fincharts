@@ -1,0 +1,36 @@
+# Python bytecode
+__pycache__/
+*.py[oc]
+
+# Package builds and generated galleries
+build/
+dist/
+wheels/
+*.whl
+*.egg-info
+.eggs/
+
+# Local virtual environments and caches
+.venv
+.uv-cache/
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Test coverage
+.coverage
+.coverage.*
+coverage.xml
+coverage.json
+htmlcov/
+
+# Editor settings and temporary files
+.vscode
+*.swp
+*.swo
+*~
+*.tmp
+*.log
