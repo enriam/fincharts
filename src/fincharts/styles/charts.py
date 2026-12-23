@@ -88,7 +88,7 @@ withdrawal_rates_lines_style = _chart_style(
             "edgecolor": _palette["neutral"],
         },
     },
-    grid_kw={"which": "both"},
+    grid_kw={"which": "both", "alpha": 0.65},
 )
 withdrawal_rates_bars_style = _chart_style(
     xlabel_kw={"fontsize": 9},

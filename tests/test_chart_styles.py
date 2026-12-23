@@ -259,6 +259,11 @@ def test_withdrawal_lines_hide_ticks_and_mark_selected_year() -> None:
             assert tick.tick1line.get_markersize() == 0
             assert tick.tick2line.get_markersize() == 0
             assert tick.gridline.get_visible()
+            assert (
+                tick.gridline.get_linewidth()
+                == styles.dispersion_style["grid_kw"]["linewidth"]
+            )
+            assert tick.gridline.get_alpha() == 0.65
     guide = ax.lines[-1]
     assert list(guide.get_xdata()) == [22, 22]
     assert list(guide.get_ydata()) == [0, 1]
