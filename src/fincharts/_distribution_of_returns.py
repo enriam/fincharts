@@ -105,7 +105,7 @@ def distribution_of_returns(
     ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     ax.spines["bottom"].set_position(("data", first_nonnegative))
     ax.set_axisbelow(False)
-    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["top", "right", "bottom"]].set_visible(False)
     apply_axes(
         ax,
         block,

@@ -21,6 +21,7 @@ def test_distribution_accepts_integer_returns(values):
         }
         assert widths["[0%, 10%)"] == (0.5 if 2 in values else 1)
         assert widths[">= 50%"] == (0.5 if 2 in values else 0)
+        assert not ax.spines["bottom"].get_visible()
         coordinate, position = ax.spines["bottom"].get_position()
         rows = dict(zip(labels, ax.get_yticks(), strict=True))
         assert coordinate == "data"
