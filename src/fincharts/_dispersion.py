@@ -8,7 +8,13 @@ from matplotlib.ticker import FormatStrFormatter
 
 from . import calculations as cal
 from ._axes import resolve_axes
-from ._styling import apply_axes, apply_grid, resolve_style, uses_block
+from ._styling import (
+    apply_axes,
+    apply_grid,
+    growth_line_style,
+    resolve_style,
+    uses_block,
+)
 from ._validation import complete_cohort_count
 from .styles import dispersion_style
 
@@ -104,18 +110,25 @@ def _plot_dispersion(
     ]
     cagr_growth = cagr_growth.iloc[: nyears + 1]
     columns = growth_data.columns if show_years is None else show_years
+
+    def line_style(key: str, role: str) -> dict[str, Any]:
+        if show_average:
+            return block(key, color=palette.get(role))
+        return growth_line_style(block, key, palette, role)
+
     for col in columns:
         path = growth_data[col]
         role = "positive_secondary" if path.iloc[-1] > 1 else "negative"
         ax.plot(
             path.index,
             path,
-            **block("plot_kw", color=palette.get(role)),
+            **line_style("plot_kw", role),
         )
 
     yavg = round(cagr_growth.iloc[nyears], 1)
-    reference_color = palette.get("negative" if yavg < 1 else "positive")
-    ax.plot(cagr_growth, **block("highlight_kw", color=reference_color))
+    reference_role = "negative" if yavg < 1 else "positive"
+    reference_color = palette.get(reference_role)
+    ax.plot(cagr_growth, **line_style("highlight_kw", reference_role))
 
     endings = growth_data.iloc[nyears]
     ymax, ymin = endings.max(), endings.min()

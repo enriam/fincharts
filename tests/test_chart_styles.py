@@ -351,3 +351,14 @@ def test_native_withdrawal_layers_can_be_enabled_independently():
     assert ax.lines[estimated.shape[1]].get_linestyle() == ":"
     assert ax.yaxis.get_minor_ticks()[0].gridline.get_color() == "teal"
     assert len(ax.collections) == 2  # minimum and selected duration markers
+
+
+@pytest.mark.parametrize("chart", [fc.dispersion, fc.size_growth, fc.value_growth])
+def test_negative_growth_paths_are_subdued(chart):
+    data = pd.Series([-0.2, -0.1, 0.1, 0.2], index=DATA.index[:4])
+    options = {} if chart is fc.dispersion else {"annual_in": 0}
+    ax, *_ = chart(data, ax=Figure().subplots(), nyears=2, **options)
+    red = styles.default_style["palette"]["negative"]
+    negative = [line for line in ax.lines if line.get_color() == red]
+    assert negative and all(line.get_alpha() == 0.5 for line in negative)
+    assert any(line.get_alpha() == 1 for line in ax.lines if line.get_color() != red)

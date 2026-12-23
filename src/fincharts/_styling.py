@@ -98,6 +98,16 @@ def resolve_style(
     return palette, block
 
 
+def growth_line_style(
+    block: BlockResolver, key: str, palette: dict[str, Any], role: str
+) -> dict[str, Any]:
+    """Soften negative growth paths while respecting explicit line overrides."""
+    color = palette.get(role)
+    if role == "negative" and color is not None:
+        return block(key, color=color, alpha=0.5)
+    return block(key, color=color)
+
+
 def uses_block(options: dict[str, Any], key: str) -> bool:
     """Keep optional layers off in native mode unless explicitly requested."""
     return options.get("use_default_style", True) or key in options

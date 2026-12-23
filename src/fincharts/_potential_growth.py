@@ -9,7 +9,14 @@ from matplotlib.transforms import ScaledTranslation, Transform
 
 from . import calculations as cal
 from ._axes import resolve_axes
-from ._styling import BlockResolver, apply_axes, apply_grid, resolve_style, uses_block
+from ._styling import (
+    BlockResolver,
+    apply_axes,
+    apply_grid,
+    growth_line_style,
+    resolve_style,
+    uses_block,
+)
 from ._validation import complete_cohort_count
 from .styles import size_growth_style, value_growth_style
 
@@ -254,8 +261,11 @@ def _potential_growth(
         (endings.idxmax(), endings.max()),
         (endings.idxmin(), endings.min()),
     ):
-        color = palette.get("negative" if value < initial else "positive")
-        ax.plot(growth_data[year], **block("highlight_kw", color=color))
+        role = "negative" if value < initial else "positive"
+        color = palette.get(role)
+        ax.plot(
+            growth_data[year], **growth_line_style(block, "highlight_kw", palette, role)
+        )
         options = block(
             "stat_text_kw",
             color=color,
