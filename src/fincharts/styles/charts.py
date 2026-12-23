@@ -67,6 +67,8 @@ invest_target_bars_style = _chart_style(
 )
 
 withdrawal_rates_lines_style = _chart_style(
+    xlabel_kw={"fontsize": 9},
+    ylabel_kw={"fontsize": 9},
     xtick_kw={"which": "both"},
     ytick_kw={"which": "both"},
     reference_kw={
@@ -89,8 +91,9 @@ withdrawal_rates_lines_style = _chart_style(
     grid_kw={"which": "both"},
 )
 withdrawal_rates_bars_style = _chart_style(
+    xlabel_kw={"fontsize": 9},
     bar_kw={"width": 0.3},
     xtick_kw=_vertical_years,
-    ylabel_kw={"labelpad": 40},
+    ylabel_kw={"fontsize": 9, "labelpad": 40},
     stat_text_kw=_stat_label(_palette["neutral"]),
 )

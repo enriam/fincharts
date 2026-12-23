@@ -237,6 +237,17 @@ def test_target_reference_uses_chart_width_unless_explicitly_overridden(monkeypa
     )
 
 
+def test_withdrawal_axis_label_sizes() -> None:
+    observed, estimates = withdrawal_rates(DATA, 0)
+    lines, _ = fc.withdrawal_rates_lines(estimates, Figure().subplots(), years=22)
+    bars = fc.withdrawal_rates_bars(
+        estimates.loc[22], observed.loc[22], Figure().subplots()
+    )
+    for ax in (lines, bars):
+        assert ax.xaxis.label.get_fontsize() == 9
+        assert ax.yaxis.label.get_fontsize() == 9
+
+
 def test_withdrawal_lines_hide_ticks_and_mark_selected_year() -> None:
     observed, estimates = withdrawal_rates(DATA, 0)
     ax, _ = fc.withdrawal_rates_lines(
