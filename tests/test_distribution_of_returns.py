@@ -11,6 +11,7 @@ def test_distribution_accepts_integer_returns(values):
     history = pd.Series(values)
     fig, ax = plt.subplots()
     try:
+        fig.patch.set_alpha(0)
         distribution_of_returns(history, ax)
         fig.canvas.draw()
         labels = [text.get_text() for text in ax.get_yticklabels()]
@@ -21,13 +22,15 @@ def test_distribution_accepts_integer_returns(values):
         }
         assert widths["[0%, 10%)"] == (0.5 if 2 in values else 1)
         assert widths[">= 50%"] == (0.5 if 2 in values else 0)
-        assert not ax.spines["bottom"].get_visible()
+        assert ax.spines["bottom"].get_visible()
+        assert ax.xaxis.get_zorder() > ax.spines["bottom"].get_zorder()
         coordinate, position = ax.spines["bottom"].get_position()
         rows = dict(zip(labels, ax.get_yticks(), strict=True))
         assert coordinate == "data"
         assert position == (rows["[-10%, 0%)"] + rows["[0%, 10%)"]) / 2
         axis_y = ax.transData.transform((0, position))[1]
         for label in ax.get_xticklabels():
+            assert label.get_bbox_patch().get_facecolor() == (1, 1, 1, 1)
             bounds = label.get_window_extent()
             assert (bounds.y0 + bounds.y1) / 2 == pytest.approx(axis_y)
         assert sum(widths.values()) == 1

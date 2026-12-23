@@ -5,7 +5,6 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
-from matplotlib.colors import to_rgba
 from matplotlib.ticker import PercentFormatter
 
 from ._axes import resolve_axes
@@ -105,7 +104,7 @@ def distribution_of_returns(
     ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     ax.spines["bottom"].set_position(("data", first_nonnegative))
     ax.set_axisbelow(False)
-    ax.spines[["top", "right", "bottom"]].set_visible(False)
+    ax.spines[["top", "right"]].set_visible(False)
     apply_axes(
         ax,
         block,
@@ -113,14 +112,13 @@ def distribution_of_returns(
         "Share of annual returns",
         kwargs.get("legend_title", "Return Range"),
     )
-    background = (
-        ax.figure.get_facecolor()
-        if to_rgba(ax.get_facecolor())[3] == 0
-        else ax.get_facecolor()
-    )
+    # Matplotlib draws tick labels as part of the axis, above the spine.
+    ax.xaxis.set_zorder(ax.spines["bottom"].get_zorder() + 0.1)
     for label in ax.get_xticklabels():
         label.set_verticalalignment("center")
-        label.set_bbox({"facecolor": background, "edgecolor": "none", "pad": 1})
+        label.set_bbox(
+            {"facecolor": "white", "alpha": 1, "edgecolor": "none", "pad": 1.5}
+        )
     ax.xaxis.set_label_coords(0.5, -0.02)
     negative = np.mean(returns < 0)
     ax.text(
