@@ -2,7 +2,7 @@
 
 Turn annual portfolio returns into Matplotlib charts that show how the starting year changes investment outcomes.
 
-[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-526f86)](pyproject.toml)
+[![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-526f86)](pyproject.toml)
 [![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-3776ab)](pyproject.toml)
 [![MIT license](https://img.shields.io/badge/license-MIT-287d68)](LICENSE)
 
