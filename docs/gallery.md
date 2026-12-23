@@ -1,6 +1,6 @@
 # Chart gallery
 
-Compare all 14 charts in three styles and two sizes.
+Compare 13 charts in three styles and two sizes.
 The gallery uses [55 nominal annual returns](../scripts/yearly_returns.csv)
 from 1971 through 2025.
 
@@ -17,10 +17,12 @@ MPLBACKEND=Agg uv run python scripts/gallery.py
 ```
 
 Open `build/gallery/index.html` in a browser. The file embeds all
-84 images, so you can view it offline. Individual PNGs are in the same folder.
+78 images, so you can view it offline. Individual PNGs are in the same folder.
 
 To refresh the 14 shared PNGs in `docs/images/charts/`, add `--update-docs`.
-This replaces the illustrations in both the README and the chart guides.
+The extra image is the 15-year `deviation_from_cagr` example in the
+[dispersion guide](charts/dispersion.md). The gallery shows only `dispersion`.
+The README and chart guides share these illustrations.
 Check the accompanying figures and dates before publishing a different series.
 
 To use another CSV, pass its path as a positional argument. Use columns

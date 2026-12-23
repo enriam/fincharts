@@ -92,7 +92,6 @@ def cases(returns: pd.Series) -> dict[str, tuple[tuple, dict[str, Any]]]:
         "size_growth": ((returns,), {"nyears": 10}),
         "value_growth": ((returns,), {"nyears": 10}),
         "dispersion": ((returns,), {}),
-        "deviation_from_cagr": ((returns,), {}),
         "drawdowns_lines": ((returns, None), {"ylabel": "Loss from initial value"}),
         "drawdowns_bars": ((None, returns), {}),
         "invest_target_lines": ((returns,), {"target": 90000}),
@@ -307,7 +306,8 @@ def main() -> None:
     .compact,body.small .standard{display:none}body.small .compact{display:block}
     dialog{border:0;max-width:94vw}dialog img{width:auto;max-width:100%;cursor:zoom-out}
     </style><h1>fincharts · Chart gallery</h1>
-    <p>14 charts · 3 styles · 2 sizes · Nominal annual returns, """
+    <p>"""
+        + f"""{len(charts)} charts · 3 styles · 2 sizes · Nominal annual returns, """
         + period
         + """ · Click a chart to enlarge. Red notes flag potential layout issues.</p>
     <header><select aria-label="Chart" onchange="location.hash=this.value"><option value="">All charts</option>"""
@@ -323,6 +323,12 @@ def main() -> None:
     if config.update_docs:
         images = ROOT / "docs/images/charts"
         images.mkdir(parents=True, exist_ok=True)
+        # The dispersion guide also compares a longer investment horizon.
+        ax, _ = fc.deviation_from_cagr(returns, nyears=15)
+        try:
+            ax.figure.savefig(images / "deviation_from_cagr.png", dpi=100)
+        finally:
+            plt.close(ax.figure)
         for name in charts:
             source = OUTPUT / f"{name}-standard-ArcticGates.png"
             (images / f"{name}.png").write_bytes(source.read_bytes())

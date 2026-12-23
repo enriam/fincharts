@@ -139,5 +139,4 @@ block supplies explicit values, even if they match the common guide style.
 
 See the [style guide](styles.md) for per-chart templates, precedence,
 native Matplotlib contexts and a [chart-by-chart reference](styles.md#chart-reference).
-The [gallery](gallery.md) compares the three styles across
-all 14 charts.
+The [gallery](gallery.md) compares the three styles across 13 charts.
