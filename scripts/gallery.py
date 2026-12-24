@@ -18,6 +18,7 @@ from matplotlib.figure import Figure
 
 import fincharts as fc
 from fincharts.calculations import length_depth_drawdowns, withdrawal_rates
+from fincharts.styles import portfolio_charts_style
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "build/gallery"
@@ -52,37 +53,6 @@ def load_returns(path: Path) -> pd.Series:
             "The gallery needs at least 22 finite annual returns above -100%"
         )
     return pd.Series(data["Nominal"].to_numpy(), index=pd.PeriodIndex(years, freq="Y"))
-
-
-# The application owns the palette and the Matplotlib properties it needs.
-APPLICATION_STYLE: dict[str, Any] = {
-    "use_default_style": False,
-    "palette": {
-        "positive": "#00665B",
-        "positive_secondary": "#72B6A9",
-        "negative": "#A13551",
-        "negative_secondary": "#DA8BA0",
-    },
-    "title_kw": {"loc": "left", "size": 14, "weight": "bold", "color": "#24364B"},
-    "xlabel_kw": {"size": 9, "color": "#415268"},
-    "ylabel_kw": {"size": 9, "color": "#415268"},
-    "xtick_kw": {"colors": "#415268", "labelsize": 8, "length": 0},
-    "ytick_kw": {"colors": "#415268", "labelsize": 8, "length": 0},
-    "spines_kw": {"color": "#CED8DB"},
-    "plot_kw": {"lw": 0.9, "alpha": 0.55, "solid_capstyle": "round"},
-    "highlight_kw": {"lw": 2.2, "marker": "o", "markevery": 3, "markersize": 4},
-    "scatter_kw": {"s": 18, "marker": "D", "zorder": 4},
-    "grid_kw": {"lw": 0.6, "color": "#DDE6E5"},
-    "stat_text_kw": {"size": 9, "weight": "bold"},
-    "bar_kw": {"width": 0.62},
-    "reference_kw": {"lw": 0.5, "alpha": 0.35},
-    "guide_text_kw": {"size": 8},
-    "cell_text_kw": {"size": 6},
-    "barh_kw": {"height": 0.72},
-    "annotation_kw": {"size": 9},
-    "inside_annotation_kw": {"color": "white"},
-    "summary_kw": {"size": 9, "color": "#415268"},
-}
 
 
 def cases(returns: pd.Series) -> dict[str, tuple[tuple, dict[str, Any]]]:
@@ -205,7 +175,7 @@ def main() -> None:
     parser.add_argument(
         "--update-docs",
         action="store_true",
-        help="Refresh the 14 standard ArcticGates images in docs/images/charts.",
+        help="Refresh the standard chart illustrations in docs/images/charts.",
     )
     config = parser.parse_args()
     returns = load_returns(config.csv)
@@ -224,7 +194,7 @@ def main() -> None:
             baseline: list[Any] = []
             for theme, style in (
                 ("ArcticGates", {}),
-                ("Application", APPLICATION_STYLE),
+                ("PortfolioCharts", portfolio_charts_style(name)),
                 ("Matplotlib", {"use_default_style": False}),
             ):
                 result = getattr(fc, name)(*args, **options, **style)
@@ -323,12 +293,10 @@ def main() -> None:
     if config.update_docs:
         images = ROOT / "docs/images/charts"
         images.mkdir(parents=True, exist_ok=True)
-        # The dispersion guide also compares a longer investment horizon.
-        ax, _ = fc.deviation_from_cagr(returns, nyears=15)
-        try:
-            ax.figure.savefig(images / "deviation_from_cagr.png", dpi=100)
-        finally:
-            plt.close(ax.figure)
+        example = OUTPUT / "rolling_returns-standard-PortfolioCharts.png"
+        (images / "rolling_returns_portfolio_charts.png").write_bytes(
+            example.read_bytes()
+        )
         for name in charts:
             source = OUTPUT / f"{name}-standard-ArcticGates.png"
             (images / f"{name}.png").write_bytes(source.read_bytes())

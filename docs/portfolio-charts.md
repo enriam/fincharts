@@ -93,13 +93,14 @@ Within the view by *Start Year*, hatched bars represent estimations based on the
 
 Compare the three styles in the [interactive gallery](gallery.md).
 
-All 14 charts accept reusable dictionaries of native Matplotlib arguments.
+All 13 charts accept reusable dictionaries of native Matplotlib arguments.
 Choose how much of ArcticGates to keep.
 
 - Omit style keywords or pass `**default_style` for the built-in appearance.
+- Pass `**portfolio_charts_style("rolling_returns")` for [PortfolioCharts](styles.md#portfoliocharts), using the name of the chart you call.
 - Pass only the blocks you want to change for a partial override.
 - Set `use_default_style=False` in your application dictionary to start from
-  Matplotlib settings. See [`APPLICATION_STYLE`](../scripts/gallery.py) for an example.
+  Matplotlib settings.
 
 Pass explicit axes when composing a report. Most single-panel charts reuse
 the current pyplot axes when available. The application controls the layout

@@ -1,7 +1,6 @@
 # ruff: noqa: F401
 from ._cagr_map import cagr_map
 from ._cagr_trend import cagr_trend
-from ._deviation_from_cagr import deviation_from_cagr
 from ._dispersion import dispersion
 from ._distribution_of_returns import distribution_of_returns
 from ._drawdowns_bars import drawdowns_bars

@@ -10,6 +10,7 @@ Pass data and financial options such as `nyears` separately.
 | Goal | What to pass |
 | --- | --- |
 | Use ArcticGates | Omit styling arguments or pass `**default_style` |
+| Use [PortfolioCharts](#portfoliocharts) | Pass `**portfolio_charts_style("rolling_returns")` with the matching chart name |
 | Inspect or reuse one chart's defaults | Import `<function_name>_style` from `fincharts.styles` |
 | Adapt a few properties | Pass only the affected blocks |
 | Use a Matplotlib context or your own palette | Set `use_default_style=False` and supply the blocks you need |
@@ -26,10 +27,35 @@ fig, ax = plt.subplots(figsize=(9, 5), layout="constrained")
 fc.drawdowns_lines(data, ax=ax, title="Drawdowns", **drawdowns_lines_style)
 ```
 
-All 14 templates follow this naming convention. For example, the drawdown
+All 13 templates follow this naming convention. For example, the drawdown
 template reserves extra space above the years with `title_kw["pad"]`.
 To adjust only this space, pass `title_kw={"pad": 32}` directly. Pass
 `title=` in the same call because a later `ax.set_title()` can reset padding.
+
+## PortfolioCharts
+
+ArcticGates remains the default. To opt in for a single plot, import
+`portfolio_charts_style` and pass the exact chart function name. The factory
+supports all 13 charts and raises `ValueError` for unknown names.
+
+```python
+from fincharts.styles import portfolio_charts_style
+
+fig, ax = plt.subplots(figsize=(10, 6), layout="constrained")
+style = portfolio_charts_style("rolling_returns")
+fc.rolling_returns(data, ax=ax, periods=3, **style)
+```
+
+![Three-year rolling returns in PortfolioCharts](images/charts/rolling_returns_portfolio_charts.png)
+
+Each call returns fresh keyword blocks including `use_default_style=False`.
+For example, set `style["bar_kw"]["width"] = 0.6` before plotting to narrow
+the bars. Other charts and global Matplotlib settings stay unchanged.
+
+PortfolioCharts uses dark gray labels, light gray guides and tick labels
+without tick marks. Drawdown paths are red. Only `withdrawal_rates_lines`
+shades the area below the minimum trajectory, using the neutral green.
+The design draws on [Portfolio Charts](https://portfoliocharts.com/charts/rolling-returns/).
 
 ## Share an application style
 
@@ -95,7 +121,6 @@ styles and geometry to consider during migration.
 | `size_growth` | Common blocks | Log scale, initial capital guide, tied and nearby endpoints |
 | `value_growth` | Common blocks | Linear scale, thousands formatting and endpoint spacing |
 | `dispersion` | Common blocks | Selected cohorts, minor log grid and tick visibility |
-| `deviation_from_cagr` | Common blocks | Average growth and shared dispersion axes |
 | `rolling_returns` | Vertical years and label padding | Sign colors, neutral annual guides and percentage text |
 | `distribution_of_returns` | Zero x tick padding | Text contrast, central axis and background masks |
 | `drawdowns_lines` | Title padding and loss callout | Highlight the duration tick and position the depth label |
@@ -115,7 +140,7 @@ styles and geometry to consider during migration.
 | `cagr_trend`, `size_growth`, `value_growth` | `plot_kw` → cohort lines, `highlight_kw` → maximum and minimum paths, `stat_text_kw` → their labels, `fill_kw` → `fill_between`, `grid_kw` → `grid` |
 | `cagr_trend`, `size_growth`, `value_growth`, `rolling_returns` | `scatter_kw` → endpoint markers |
 | `size_growth` | `reference_kw` → initial capital baseline |
-| `dispersion`, `deviation_from_cagr` | `plot_kw` → cohort lines, `highlight_kw` → constant CAGR path, `stat_text_kw` → statistics, `fill_kw` → bands, `grid_kw` → grid including minor y ticks unless `which` is set |
+| `dispersion` | `plot_kw` → cohort lines, `highlight_kw` → constant CAGR path, `stat_text_kw` → statistics, `fill_kw` → bands, `grid_kw` → grid including minor y ticks unless `which` is set |
 | `drawdowns_lines` | `plot_kw` → losses by cohort, `fill_kw` → envelope, `grid_kw` → grid, `reference_kw` → extrema, `stat_text_kw` → labels |
 | `drawdowns_bars` | `suptitle_kw` → shared figure title instead of `title_kw`, `bar_kw` and `scatter_kw` → both panels, `reference_kw` and `guide_text_kw` → guides, `summary_kw` → statistics |
 | `invest_target_lines` | `plot_kw` → paths through the first hit, `scatter_kw` → endpoints, `reference_kw` → target, `fill_kw` → area above target, `stat_text_kw` → hit count, `grid_kw` → grid |
@@ -148,8 +173,13 @@ To skip ArcticGates, use a Matplotlib style context and optional overrides.
 ```python
 with plt.style.context("ggplot"):
     fig, ax = plt.subplots()
-    fc.cagr_trend(data, ax=ax, nyears=10, use_default_style=False,
-                  plot_kw={"marker": "D", "markevery": 3})
+    fc.cagr_trend(
+        data,
+        ax=ax,
+        nyears=10,
+        use_default_style=False,
+        plot_kw={"marker": "D", "markevery": 3},
+    )
 ```
 
 In this mode, trend, growth and dispersion shading is omitted unless you supply `fill_kw`. Signed
@@ -214,8 +244,8 @@ Use the [interactive gallery](gallery.md) to compare standard and compact
 figures. Check your own charts at their final display size, especially
 when changing fonts or exporting a report.
 
-In the gallery's Application column, compare the CAGR trend with the
-Matplotlib version. The [gallery style](../scripts/gallery.py) uses
+In the gallery's PortfolioCharts column, compare the CAGR trend with the
+Matplotlib version. The [PortfolioCharts style](../src/fincharts/styles/portfolio_charts.py) uses
 `plot_kw` to fade most paths and `highlight_kw` to emphasize the two
 extremes. In rolling returns, `reference_kw` keeps the guides faint
 without changing the bars.

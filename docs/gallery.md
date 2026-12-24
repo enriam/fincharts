@@ -19,9 +19,8 @@ MPLBACKEND=Agg uv run python scripts/gallery.py
 Open `build/gallery/index.html` in a browser. The file embeds all
 78 images, so you can view it offline. Individual PNGs are in the same folder.
 
-To refresh the 14 shared PNGs in `docs/images/charts/`, add `--update-docs`.
-The extra image is the 15-year `deviation_from_cagr` example in the
-[dispersion guide](charts/dispersion.md). The gallery shows only `dispersion`.
+To refresh the 13 ArcticGates illustrations and the PortfolioCharts
+rolling returns example in `docs/images/charts/`, add `--update-docs`.
 The README and chart guides share these illustrations.
 Check the accompanying figures and dates before publishing a different series.
 
@@ -37,7 +36,7 @@ Select a chart from the menu to jump to its three versions.
 | Column | Style |
 | --- | --- |
 | ArcticGates | Built-in defaults for each chart |
-| Application | The shared `APPLICATION_STYLE` dictionary in [the gallery script](../scripts/gallery.py) |
+| PortfolioCharts | [Optional chart-specific keyword blocks](styles.md#portfoliocharts) |
 | Matplotlib | Native Matplotlib settings with `use_default_style=False` |
 
 Toggle **Compact** to switch between the chart's standard size and 640 × 420

@@ -1,6 +1,6 @@
 # Calculations
 
-This guide explains how the 14 [portfolio charts](portfolio-charts.md) turn
+This guide explains how the 13 [portfolio charts](portfolio-charts.md) turn
 annual returns into plotted values. Most charts call
 [`fincharts.calculations`](../src/fincharts/calculations.py) directly.
 For withdrawal charts, calculate the rates first and pass them to the plot.
@@ -58,8 +58,8 @@ from fincharts import calculations as cal
 returns = pd.read_csv("scripts/yearly_returns.csv", index_col="Year")["Nominal"]
 returns.index = pd.PeriodIndex(returns.index.astype(str), freq="Y")
 print(f"{cal.rolling_cumrets(returns, periods=2).loc['2022']:.4f}")  # 0.9233
-print(f"{cal.rolling_cagr(returns, periods=2).loc['2022']:.4f}")     # -0.0391
-print(cal.cagr_matrix(returns).loc["2022", 2])                       # -3.91
+print(f"{cal.rolling_cagr(returns, periods=2).loc['2022']:.4f}")  # -0.0391
+print(cal.cagr_matrix(returns).loc["2022", 2])  # -3.91
 ```
 
 ## Portfolio balances
@@ -90,8 +90,7 @@ All four charts use cohorts with a complete `nyears` history.
 | --- | --- |
 | `size_growth` | Divide each balance by the initial capital. The multiple includes contributions. |
 | `value_growth` | Divide each balance by 1,000 to display thousands of monetary units. |
-| `dispersion` | Start with one unit and no contributions. Compare each path with `cagr_growth` at the full-history CAGR or a supplied decimal `cagr`. Label the starting years with the highest and lowest final values. |
-| `deviation_from_cagr` | Use the same unit investment and the full-history CAGR. The label `Avg` shows the reference path's final value, calculated as `(1 + CAGR)^nyears`. |
+| `dispersion` | Start with one unit and no contributions. Compare each path with `cagr_growth` at the full-history CAGR or a supplied decimal `cagr`. Label the best and worst start years by default. With `annotations="reference"`, show the final reference multiple `(1 + cagr)^nyears` between the two extremes. |
 
 For example, the balance of 1,320 above appears as 1.32 times initial
 capital in `size_growth` and 1.32 thousand in `value_growth`. The contribution

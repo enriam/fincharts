@@ -10,14 +10,19 @@ The straight line in `dispersion` is my estimate. The logarithmic scale
 makes constant compound growth look like a straight line. The other lines
 show what happened to one unit invested at the beginning of each year.
 
-## What if I wait another five years?
+## Choose the annotations
 
-![Fifteen-year growth paths with the highest, reference and lowest ending multiples.](../images/charts/deviation_from_cagr.png)
+By default, `annotations="years"` identifies the starting years with the
+highest and lowest final balances over ten years. To compare those extremes
+with a steady growth estimate over fifteen years, use the same function.
 
-This example of `deviation_from_cagr` extends the horizon to 15 years.
-Look at the distance between the highest and lowest balances and compare
-both with **Avg**. That label gives you the value of the original unit
-compounded at the long-term CAGR. The starting year still matters.
+```python
+fc.dispersion(returns, nyears=15, annotations="reference")
+```
+
+**Ref** is the final value of one unit compounded at the full-history CAGR
+or at a rate you supply with `cagr`. Both modes use all complete cohorts
+for the extremes, even when `show_years` limits the visible paths.
 
 [All guides and sample data](../portfolio-charts.md#illustrated-guides)
 

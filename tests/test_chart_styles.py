@@ -42,7 +42,6 @@ def render(chart, style):
         fc.size_growth,
         fc.value_growth,
         fc.dispersion,
-        fc.deviation_from_cagr,
         fc.rolling_returns,
         fc.distribution_of_returns,
         fc.drawdowns_lines,
@@ -62,6 +61,9 @@ def test_chart_template_matches_defaults(chart):
     assert render(chart, styles.default_style) == expected
     assert render(chart, template) == expected
     assert template == original
+    optional = styles.portfolio_charts_style(chart.__name__)
+    assert render(chart, optional) != expected
+    assert render(chart, {}) == expected
 
 
 def test_templates_keep_independent_blocks():
@@ -136,7 +138,7 @@ def test_withdrawal_explicit_bar_properties_override_chart_width():
 
 @pytest.mark.parametrize(
     "chart",
-    [fc.size_growth, fc.value_growth, fc.dispersion, fc.deviation_from_cagr],
+    [fc.size_growth, fc.value_growth, fc.dispersion],
 )
 def test_shared_growth_helpers_select_the_calling_chart_template(chart, monkeypatch):
     """Distinguish templates that currently share the same visual defaults."""
@@ -378,3 +380,22 @@ def test_negative_growth_paths_are_subdued(chart):
     negative = [line for line in ax.lines if line.get_color() == red]
     assert negative and all(line.get_alpha() == 0.5 for line in negative)
     assert any(line.get_alpha() == 1 for line in ax.lines if line.get_color() != red)
+
+
+def test_portfolio_charts_independent_overrides():
+    style = styles.portfolio_charts_style("drawdowns_lines")
+    style["xtick_kw"]["labelsize"] = 11
+    style["palette"]["positive"] = "black"
+    assert style["ytick_kw"]["labelsize"] == 8
+    fresh = styles.portfolio_charts_style("drawdowns_lines")
+    ax = fc.drawdowns_lines(DATA, Figure().subplots(), **fresh)
+    assert to_rgba(ax.lines[0].get_color()) == to_rgba("#C0504D")
+    assert ax.yaxis.label.get_color() == "#595959"
+    assert ax.get_ygridlines()[0].get_color() == "#DCDCDC"
+    assert not ax.collections
+    assert "fill_kw" in styles.portfolio_charts_style("withdrawal_rates_lines")
+
+
+def test_portfolio_charts_rejects_unknown_chart():
+    with pytest.raises(ValueError, match="Unknown chart"):
+        styles.portfolio_charts_style("drawdown_lines")

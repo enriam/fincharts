@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
@@ -25,6 +25,8 @@ def dispersion(
     ax: Axes | None = None,
     nyears: int = 10,
     show_years: Iterable[int | np.integer] | None = None,
+    *,
+    annotations: Literal["years", "reference"] = "years",
     **kwargs: Any,
 ) -> tuple[Axes, pd.DataFrame]:
     """Show the spread of cohort growth around a constant growth path.
@@ -46,6 +48,10 @@ def dispersion(
     show_years
         Start years to draw. With None, draw all eligible cohorts. The
         returned paths include every eligible cohort.
+    annotations
+        "years" labels the best and worst starting years. "reference"
+        shows the maximum, compounded reference and minimum final multiples.
+        Both modes use all eligible cohorts for the extrema.
     **kwargs
         Set title, xlabel and ylabel for the axes and cagr_label for
         the reference growth rate.
@@ -61,31 +67,9 @@ def dispersion(
         Growth multiples for complete cohorts, with elapsed years in rows and
         start years in columns.
     """
-    return _plot_dispersion(
-        data,
-        ax,
-        nyears,
-        kwargs,
-        template=dispersion_style,
-        show_average=False,
-        cagr=cagr,
-        show_years=show_years,
-    )
-
-
-def _plot_dispersion(
-    data: pd.Series,
-    ax: Axes | None,
-    nyears: int,
-    kwargs: dict[str, Any],
-    *,
-    template: dict[str, dict[str, Any]],
-    show_average: bool,
-    cagr: float | None = None,
-    show_years: Iterable[int | np.integer] | None = None,
-) -> tuple[Axes, pd.DataFrame]:
-    """Draw cohort paths and label either the average or the extreme start years."""
-    palette, block = resolve_style(template, kwargs)
+    if annotations not in ("years", "reference"):
+        raise ValueError("annotations must be 'years' or 'reference'")
+    palette, block = resolve_style(dispersion_style, kwargs)
     ax = resolve_axes(ax)
 
     # kwargs
@@ -112,8 +96,6 @@ def _plot_dispersion(
     columns = growth_data.columns if show_years is None else show_years
 
     def line_style(key: str, role: str) -> dict[str, Any]:
-        if show_average:
-            return block(key, color=palette.get(role))
         return growth_line_style(block, key, palette, role)
 
     for col in columns:
@@ -125,19 +107,18 @@ def _plot_dispersion(
             **line_style("plot_kw", role),
         )
 
-    yavg = round(cagr_growth.iloc[nyears], 1)
-    reference_role = "negative" if yavg < 1 else "positive"
+    reference_end = round(cagr_growth.iloc[nyears], 1)
+    reference_role = "negative" if reference_end < 1 else "positive"
     reference_color = palette.get(reference_role)
     ax.plot(cagr_growth, **line_style("highlight_kw", reference_role))
 
     endings = growth_data.iloc[nyears]
     ymax, ymin = endings.max(), endings.min()
-    if show_average:
-        avg_label = kwargs.get("medianlabel", "Avg")
+    if annotations == "reference":
         xpos = 0.90
         labels = [
             (0.15, f"Max (x{round(ymax, 1)})", reference_color),
-            (0.10, f"{avg_label} (x{yavg})", reference_color),
+            (0.10, f"Ref (x{reference_end})", reference_color),
             (0.05, f"Min (x{round(ymin, 1)})", palette.get("positive")),
         ]
     else:
@@ -183,7 +164,9 @@ def _plot_dispersion(
     ax.set_ylim(0.1, max(10, round(ymax + 5, -1)))
     # Keep the logarithmic grid and scale labels without protruding ticks.
     if kwargs.get("use_default_style", True):
-        ax.tick_params(axis="y", which="minor", length=template["ytick_kw"]["length"])
+        ax.tick_params(
+            axis="y", which="minor", length=dispersion_style["ytick_kw"]["length"]
+        )
     apply_axes(ax, block, title, xlabel, ylabel)
     if uses_block(kwargs, "fill_kw"):
         for bound, role in ((100, "neutral"), (0.1, "negative_secondary")):

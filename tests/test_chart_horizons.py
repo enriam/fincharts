@@ -5,13 +5,12 @@ import pytest
 
 from fincharts import (
     cagr_trend,
-    deviation_from_cagr,
     dispersion,
     size_growth,
     value_growth,
 )
 
-CHARTS = [cagr_trend, deviation_from_cagr, dispersion, size_growth, value_growth]
+CHARTS = [cagr_trend, dispersion, size_growth, value_growth]
 
 
 @pytest.mark.parametrize("chart", CHARTS)
@@ -58,5 +57,34 @@ def test_horizon_beyond_history(chart):
     try:
         with pytest.raises(ValueError, match="nyears"):
             chart(history, ax=ax, nyears=2)
+    finally:
+        plt.close(fig)
+
+
+def test_dispersion_annotations_preserve_paths():
+    history = pd.Series(
+        [0.1, 0.2, -0.1], index=pd.period_range("2000", periods=3, freq="Y")
+    )
+    fig, axes = plt.subplots(2)
+    try:
+        options = {"nyears": 2, "cagr": 0.05, "show_years": [2000]}
+        default, paths = dispersion(history, ax=axes[0], **options)
+        reference, other = dispersion(
+            history, ax=axes[1], annotations="reference", **options
+        )
+        pd.testing.assert_frame_equal(paths, other)
+        for a, b in zip(default.lines, reference.lines, strict=True):
+            np.testing.assert_array_equal(a.get_xydata(), b.get_xydata())
+        assert [t.get_text() for t in default.texts][:2] == [
+            "Max: 2000 (x1.3)",
+            "Min: 2001 (x1.1)",
+        ]
+        assert [t.get_text() for t in reference.texts][:3] == [
+            "Max (x1.3)",
+            "Ref (x1.1)",
+            "Min (x1.1)",
+        ]
+        with pytest.raises(ValueError, match="annotations"):
+            dispersion(history, annotations="unknown")
     finally:
         plt.close(fig)

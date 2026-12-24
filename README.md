@@ -18,7 +18,7 @@ could use these charts in their own portfolio research. I use them in
 [qtaa](https://tactical-allocation.streamlit.app/) to analyze tactical asset
 allocation (TAA) portfolios.
 
-The **14 plotting functions** cover returns, drawdowns, portfolio growth,
+The **13 plotting functions** cover returns, drawdowns, portfolio growth,
 investment targets and withdrawal rates. Pass a pandas Series and use the
 built-in styles, or supply your own Matplotlib axes and styling options.
 
@@ -63,6 +63,18 @@ plt.show()
 ```
 
 ![Three-year annualized returns by starting year, peaking at 27.7% for 1985.](docs/images/charts/rolling_returns.png)
+
+ArcticGates is the default. To use [PortfolioCharts](docs/styles.md#portfoliocharts)
+for one chart, pass its style by function name.
+
+```python
+from fincharts.styles import portfolio_charts_style
+
+fig, ax = plt.subplots(figsize=(10, 6), layout="constrained")
+style = portfolio_charts_style("rolling_returns")
+ax, rates = fc.rolling_returns(returns, ax=ax, periods=3, **style)
+plt.show()
+```
 
 ## Gallery
 
@@ -143,7 +155,7 @@ plt.show()
 
 - [Chart interpretation](docs/portfolio-charts.md)
 - [Calculations and worked examples](docs/calculations.md)
-- [Styling guide and reference for all 14 charts](docs/styles.md#chart-reference)
+- [Styling guide and reference for all 13 charts](docs/styles.md#chart-reference)
 - [Interactive chart gallery](docs/gallery.md)
 
 ## License

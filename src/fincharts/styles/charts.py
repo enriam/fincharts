@@ -37,7 +37,6 @@ cagr_trend_style = _chart_style()
 size_growth_style = _chart_style()
 value_growth_style = _chart_style()
 dispersion_style = _chart_style()
-deviation_from_cagr_style = _chart_style()
 cagr_map_style = _chart_style()
 
 rolling_returns_style = _chart_style(

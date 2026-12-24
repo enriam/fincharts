@@ -15,7 +15,6 @@ import fincharts as fc
     [
         fc.cagr_map,
         fc.cagr_trend,
-        fc.deviation_from_cagr,
         fc.dispersion,
         fc.distribution_of_returns,
         fc.drawdowns_bars,

@@ -166,9 +166,7 @@ def test_duplicate_aliases_in_one_block_are_rejected():
         fc.cagr_trend(DATA, axes(), nyears=2, plot_kw={"lw": 2, "linewidth": 1})
 
 
-@pytest.mark.parametrize(
-    "chart", [fc.size_growth, fc.value_growth, fc.dispersion, fc.deviation_from_cagr]
-)
+@pytest.mark.parametrize("chart", [fc.size_growth, fc.value_growth, fc.dispersion])
 def test_growth_style_blocks_preserve_paths(chart):
     original = chart(DATA, ax=axes(), nyears=2)
     ax = axes()
@@ -226,9 +224,7 @@ def test_dispersion_selected_cohorts_and_custom_reference():
     assert not any(line.get_visible() for line in ax.get_ygridlines())
 
 
-@pytest.mark.parametrize(
-    "chart", [fc.size_growth, fc.value_growth, fc.dispersion, fc.deviation_from_cagr]
-)
+@pytest.mark.parametrize("chart", [fc.size_growth, fc.value_growth, fc.dispersion])
 def test_growth_native_mode(chart):
     with mpl.rc_context({"lines.linewidth": 2.25}):
         ax = chart(DATA, ax=axes(), nyears=2, use_default_style=False)[0]
@@ -527,9 +523,9 @@ def test_cagr_map_discrete_colors_cover_both_tails():
         fc.cagr_map(DATA, axes(), heatmap_kw={"cmap": cmap.resampled(7)})
 
 
-@pytest.mark.parametrize("chart", [fc.dispersion, fc.deviation_from_cagr])
-def test_dispersion_preserves_log_labels_without_tick_marks(chart):
-    ax, _ = chart(DATA, ax=axes(), nyears=2)
+@pytest.mark.parametrize("mode", ["years", "reference"])
+def test_dispersion_preserves_log_labels_without_tick_marks(mode):
+    ax, _ = fc.dispersion(DATA, ax=axes(), nyears=2, annotations=mode)
     ax.figure.canvas.draw()
     assert ax.get_yticklabels()
     for tick in ax.yaxis.get_major_ticks() + ax.yaxis.get_minor_ticks():
