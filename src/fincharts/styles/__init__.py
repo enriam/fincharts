@@ -1,6 +1,7 @@
 """Common and chart-specific Matplotlib keyword templates."""
 
 from .arctic_gates import arctic_gates_style, default_style
+from .aubergine import aubergine_style
 from .charts import (
     cagr_map_style,
     cagr_trend_style,
@@ -20,6 +21,7 @@ from .portfolio_charts import portfolio_charts_style
 
 __all__ = [
     "arctic_gates_style",
+    "aubergine_style",
     "cagr_map_style",
     "cagr_trend_style",
     "default_style",

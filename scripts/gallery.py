@@ -18,7 +18,7 @@ from matplotlib.figure import Figure
 
 import fincharts as fc
 from fincharts.calculations import length_depth_drawdowns, withdrawal_rates
-from fincharts.styles import portfolio_charts_style
+from fincharts.styles import aubergine_style, portfolio_charts_style
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "build/gallery"
@@ -195,7 +195,7 @@ def main() -> None:
             for theme, style in (
                 ("ArcticGates", {}),
                 ("PortfolioCharts", portfolio_charts_style(name)),
-                ("Matplotlib", {"use_default_style": False}),
+                ("Aubergine", aubergine_style(name)),
             ):
                 result = getattr(fc, name)(*args, **options, **style)
                 fig = (result[0] if isinstance(result, tuple) else result).figure
@@ -228,8 +228,9 @@ def main() -> None:
                         )
                     if name == "drawdowns_bars":
                         fig.set_size_inches(10, 6)
-                        for panel in fig.axes:
-                            panel.yaxis.labelpad = 52
+                        if theme == "ArcticGates":
+                            for panel in fig.axes:
+                                panel.yaxis.labelpad = 52
                     if compact:
                         fig.set_size_inches(6.4, 4.2)
                         if name == "drawdowns_bars":
@@ -293,10 +294,12 @@ def main() -> None:
     if config.update_docs:
         images = ROOT / "docs/images/charts"
         images.mkdir(parents=True, exist_ok=True)
-        example = OUTPUT / "rolling_returns-standard-PortfolioCharts.png"
-        (images / "rolling_returns_portfolio_charts.png").write_bytes(
-            example.read_bytes()
-        )
+        for theme, suffix in (
+            ("PortfolioCharts", "portfolio_charts"),
+            ("Aubergine", "aubergine"),
+        ):
+            example = OUTPUT / f"rolling_returns-standard-{theme}.png"
+            (images / f"rolling_returns_{suffix}.png").write_bytes(example.read_bytes())
         for name in charts:
             source = OUTPUT / f"{name}-standard-ArcticGates.png"
             (images / f"{name}.png").write_bytes(source.read_bytes())

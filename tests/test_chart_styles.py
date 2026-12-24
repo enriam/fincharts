@@ -61,8 +61,8 @@ def test_chart_template_matches_defaults(chart):
     assert render(chart, styles.default_style) == expected
     assert render(chart, template) == expected
     assert template == original
-    optional = styles.portfolio_charts_style(chart.__name__)
-    assert render(chart, optional) != expected
+    for factory in (styles.portfolio_charts_style, styles.aubergine_style):
+        assert render(chart, factory(chart.__name__)) != expected
     assert render(chart, {}) == expected
 
 
@@ -396,6 +396,22 @@ def test_portfolio_charts_independent_overrides():
     assert "fill_kw" in styles.portfolio_charts_style("withdrawal_rates_lines")
 
 
-def test_portfolio_charts_rejects_unknown_chart():
+@pytest.mark.parametrize(
+    "factory", [styles.portfolio_charts_style, styles.aubergine_style]
+)
+def test_optional_style_rejects_unknown_chart(factory):
     with pytest.raises(ValueError, match="Unknown chart"):
-        styles.portfolio_charts_style("drawdown_lines")
+        factory("drawdown_lines")
+
+
+def test_aubergine_independent_overrides():
+    style = styles.aubergine_style("drawdowns_lines")
+    style["palette"]["positive"] = "black"
+    style["xtick_kw"]["labelsize"] = 12
+    assert style["ytick_kw"]["labelsize"] == 8
+    fresh = styles.aubergine_style("drawdowns_lines")
+    ax = fc.drawdowns_lines(DATA, Figure().subplots(), **fresh)
+    assert ax.get_facecolor() == to_rgba("#FCF9F3")
+    assert to_rgba(ax.lines[0].get_color()) == to_rgba("#B4451D")
+    assert ax.get_title(loc="left") == "Drawdowns"
+    assert not any(spine.get_visible() for spine in ax.spines.values())

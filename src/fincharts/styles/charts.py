@@ -6,6 +6,12 @@ from typing import Any
 from .arctic_gates import default_style
 
 
+def validate_chart_name(name: str) -> None:
+    """Require a public chart with a matching keyword template."""
+    if name == "default" or not isinstance(globals().get(f"{name}_style"), dict):
+        raise ValueError(f"Unknown chart name: {name!r}")
+
+
 def _chart_style(**blocks: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Copy the common template and overlay properties within each block."""
     style = deepcopy(default_style)

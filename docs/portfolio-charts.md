@@ -98,6 +98,7 @@ Choose how much of ArcticGates to keep.
 
 - Omit style keywords or pass `**default_style` for the built-in appearance.
 - Pass `**portfolio_charts_style("rolling_returns")` for [PortfolioCharts](styles.md#portfoliocharts), using the name of the chart you call.
+- Pass `**aubergine_style("rolling_returns")` for [Aubergine](styles.md#aubergine), using the same naming convention.
 - Pass only the blocks you want to change for a partial override.
 - Set `use_default_style=False` in your application dictionary to start from
   Matplotlib settings.

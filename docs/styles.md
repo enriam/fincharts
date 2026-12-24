@@ -11,6 +11,7 @@ Pass data and financial options such as `nyears` separately.
 | --- | --- |
 | Use ArcticGates | Omit styling arguments or pass `**default_style` |
 | Use [PortfolioCharts](#portfoliocharts) | Pass `**portfolio_charts_style("rolling_returns")` with the matching chart name |
+| Use [Aubergine](#aubergine) | Pass `**aubergine_style("rolling_returns")` with the matching chart name |
 | Inspect or reuse one chart's defaults | Import `<function_name>_style` from `fincharts.styles` |
 | Adapt a few properties | Pass only the affected blocks |
 | Use a Matplotlib context or your own palette | Set `use_default_style=False` and supply the blocks you need |
@@ -56,6 +57,28 @@ PortfolioCharts uses dark gray labels, light gray guides and tick labels
 without tick marks. Drawdown paths are red. Only `withdrawal_rates_lines`
 shades the area below the minimum trajectory, using the neutral green.
 The design draws on [Portfolio Charts](https://portfoliocharts.com/charts/rolling-returns/).
+
+## Aubergine
+
+Aubergine pairs left-aligned serif titles with ivory plotting areas,
+horizontal dashed guides and narrow bars. Plum marks gains, copper
+marks losses and teal highlights targets and withdrawal thresholds.
+
+```python
+from fincharts.styles import aubergine_style
+
+fig, ax = plt.subplots(figsize=(10, 6), layout="constrained")
+style = aubergine_style("rolling_returns")
+fc.rolling_returns(data, ax=ax, periods=3, **style)
+```
+
+![Three-year rolling returns in Aubergine](images/charts/rolling_returns_aubergine.png)
+
+Use the exact function name for any of the 13 charts. Each call returns
+independent keyword blocks. For example, set `style["title_kw"]["loc"] = "center"`
+before plotting to center the title. For the two-panel `drawdowns_bars`,
+use `suptitle_kw` for the shared heading. The CAGR map uses its own
+eight-color scale in `heatmap_kw["cmap"]`.
 
 ## Share an application style
 
@@ -245,7 +268,7 @@ figures. Check your own charts at their final display size, especially
 when changing fonts or exporting a report.
 
 In the gallery's PortfolioCharts column, compare the CAGR trend with the
-Matplotlib version. The [PortfolioCharts style](../src/fincharts/styles/portfolio_charts.py) uses
+Aubergine version. The [PortfolioCharts style](../src/fincharts/styles/portfolio_charts.py) uses
 `plot_kw` to fade most paths and `highlight_kw` to emphasize the two
 extremes. In rolling returns, `reference_kw` keeps the guides faint
 without changing the bars.

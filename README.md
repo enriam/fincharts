@@ -2,7 +2,7 @@
 
 Turn annual portfolio returns into Matplotlib charts that show how the starting year changes investment outcomes.
 
-[![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-526f86)](pyproject.toml)
+[![Version 0.1.2](https://img.shields.io/badge/version-0.1.2-526f86)](pyproject.toml)
 [![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-3776ab)](pyproject.toml)
 [![MIT license](https://img.shields.io/badge/license-MIT-287d68)](LICENSE)
 
@@ -64,14 +64,15 @@ plt.show()
 
 ![Three-year annualized returns by starting year, peaking at 27.7% for 1985.](docs/images/charts/rolling_returns.png)
 
-ArcticGates is the default. To use [PortfolioCharts](docs/styles.md#portfoliocharts)
-for one chart, pass its style by function name.
+ArcticGates is the default. To use [Aubergine](docs/styles.md#aubergine)
+or [PortfolioCharts](docs/styles.md#portfoliocharts), pass the chart's
+function name to `aubergine_style` or `portfolio_charts_style` respectively.
 
 ```python
-from fincharts.styles import portfolio_charts_style
+from fincharts.styles import aubergine_style
 
 fig, ax = plt.subplots(figsize=(10, 6), layout="constrained")
-style = portfolio_charts_style("rolling_returns")
+style = aubergine_style("rolling_returns")
 ax, rates = fc.rolling_returns(returns, ax=ax, periods=3, **style)
 plt.show()
 ```

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from . import charts
+from .charts import validate_chart_name
 
 
 def portfolio_charts_style(name: str) -> dict[str, Any]:
@@ -11,8 +11,7 @@ def portfolio_charts_style(name: str) -> dict[str, Any]:
     Pass the result with **kwargs. Each call creates independent blocks
     so applications can customize individual properties before plotting.
     """
-    if not hasattr(charts, f"{name}_style") or name == "default":
-        raise ValueError(f"Unknown chart name: {name!r}")
+    validate_chart_name(name)
 
     blue, red, ink = "#4AACC5", "#C0504D", "#595959"
     orange = "#F49E0D"
