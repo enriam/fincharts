@@ -40,7 +40,12 @@ drawdowns_desc = {
     que tiene en cuenta tanto las pérdidas como la duración de las mismas.
 
     La duración se cuenta desde el primer cierre anual por debajo del capital
-    inicial hasta el último cierre observado por debajo de ese capital.
+    inicial e incluye el año en que la inversión vuelve a igualar o superar
+    ese capital al cierre, tras la última pérdida. Las recuperaciones
+    temporales no reinician el cómputo. Si la inversión sigue en pérdidas
+    al final de la serie, solo se cuenta hasta el último cierre observado.
+    Si ningún cierre anual queda por debajo del capital inicial, la duración
+    es cero.
     """,
     # ---
     "EN": """
@@ -56,8 +61,12 @@ drawdowns_desc = {
     [Ulcer Index](https://www.tangotools.com/ui/ui.htm),
     which takes into account both the losses and their duration.
 
-    Duration runs from the first year-end below the initial capital through
-    the last observed year-end below that capital.
+    Duration runs from the first year-end below the initial investment
+    through the first year-end back at or above that amount after the last
+    loss. Temporary recoveries do not restart the count. If the investment
+    is still below its initial value at the end of the series, the count
+    stops at the last observed year-end. If the investment never ends a
+    year below its initial value, duration is zero.
     """,
 }
 deviation_from_avg_desc = {
