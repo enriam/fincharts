@@ -114,12 +114,14 @@ follow-up may be absent.
 `length_depth_drawdowns` compounds one unit from each starting year.
 A loss occurs when the year-end value falls below that initial unit.
 
-- `drawdowns_bars` shows the lowest cumulative return and the time from
-  the first through the last losing year, inclusive. An intervening
-  recovery does not reset the count. Both measures are zero for a cohort
-  that never falls below its initial value.
-- `drawdowns_lines` aligns the paths at the onset of losses. Each line
-  starts at zero and follows cumulative returns relative to initial capital.
+Duration starts with the first year-end loss and includes the first
+year-end at or above initial capital after the last loss. A temporary
+recovery does not restart the count. If the final observation is a loss,
+duration ends there. Cohorts without losses have zero duration and depth.
+
+- `drawdowns_bars` shows the duration and lowest cumulative return by start year.
+- `drawdowns_lines` aligns the paths at the onset of losses. Its vertical
+  line marks the maximum duration across all start years.
 
 The [Ulcer Index](https://www.tangotools.com/ui/ui.htm) in `drawdowns_bars`
 uses the full return history.

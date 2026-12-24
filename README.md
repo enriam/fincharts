@@ -129,7 +129,7 @@ How far did each investment fall below its initial value? The lines align
 at the onset of losses. This example zooms in on the first four years.
 Omit the axis limits if your portfolio has longer or deeper losses.
 
-![Drawdowns measured from initial capital. The deepest loss was 7.7% and the longest span was two years.](docs/images/charts/drawdowns_lines.png)
+![Drawdowns measured from initial capital. The deepest loss was 7.7% and recovery took three years.](docs/images/charts/drawdowns_lines.png)
 
 ```python
 fig, ax = plt.subplots(figsize=(10, 6), layout="constrained")

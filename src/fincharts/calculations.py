@@ -185,9 +185,10 @@ def length_depth_drawdowns(
     Returns
     -------
     lengths : pandas.Series
-        Years from first through last year-end loss, inclusive. Interim
-        recoveries do not reset the count. Cohorts without losses have
-        duration zero.
+        Years from the first year-end loss through the first year-end at
+        or above initial capital after the last loss, inclusive. Open
+        losses count through the final observation. Interim recoveries
+        do not reset the count. Cohorts without losses have duration zero.
     depths : pandas.Series
         Lowest cumulative decimal return by start year, or zero if there was
         no loss.
@@ -207,7 +208,9 @@ def length_depth_drawdowns(
         losses = np.flatnonzero(cumulative < 0)
         if losses.size:
             first, last = losses[0], losses[-1]
-            lengths.iloc[start] = last - first + 1
+            # Include the recovery year only when it has been observed.
+            end = min(last + 1, len(cumulative) - 1)
+            lengths.iloc[start] = end - first + 1
             depths.iloc[start] = cumulative.min()
             paths[year] = pd.Series(cumulative[first:])
 

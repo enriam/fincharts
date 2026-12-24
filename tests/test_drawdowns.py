@@ -5,6 +5,7 @@ import pytest
 
 from fincharts import drawdowns_bars, drawdowns_lines
 from fincharts.calculations import length_depth_drawdowns
+from fincharts.styles import aubergine_style, portfolio_charts_style
 
 
 def annual(values: list[float]) -> pd.Series:
@@ -31,6 +32,30 @@ def test_interim_recovery_and_total_loss():
     assert paths[2000].to_list() == [-0.5, 0, -1, -1]
 
 
+@pytest.mark.parametrize(
+    ("returns", "duration"),
+    [
+        ([-0.25, -0.25], 2),  # Still open
+        ([-0.25, -0.25, 1.0, 0.1], 3),  # Recovery before the final observation
+        ([-0.5, 1.0], 2),  # Exactly back to initial capital
+        ([-0.5, 1.0, -0.5, 1.0], 4),  # Interim recovery
+        ([0.25, -0.5, 1.0], 2),  # First loss after a gain
+    ],
+)
+def test_duration_includes_observed_recovery(returns, duration):
+    data = annual(returns)
+    lengths, _, _ = length_depth_drawdowns(data)
+    assert lengths.iloc[0] == duration
+    fig, axes = plt.subplots(3)
+    try:
+        ax = drawdowns_lines(data, axes[0])
+        np.testing.assert_array_equal(ax.lines[-2].get_xdata(), [duration, duration])
+        bars, _, stats = drawdowns_bars(axes[1:], data)
+        assert bars.patches[0].get_height() == stats["longest"] == duration
+    finally:
+        plt.close(fig)
+
+
 def test_cohorts_without_losses():
     """Report zero statistics and no markers for a loss-free history."""
     data = annual([0.0, 0.125])
@@ -40,6 +65,7 @@ def test_cohorts_without_losses():
     fig, axes = plt.subplots(3)
     try:
         assert drawdowns_lines(data, axes[0]) is axes[0]
+        assert not axes[0].collections
         _, _, stats = drawdowns_bars(axes[1:], data)
         assert stats == {"longest": 0, "deepest": 0, "ulcer index": 0}
         assert all(ax.collections[0].get_offsets().size == 0 for ax in axes[1:])
@@ -53,7 +79,7 @@ def test_bar_markers_only_for_start_years_with_losses():
     fig, axes = plt.subplots(2)
     try:
         drawdowns_bars(axes, annual([1.0, -0.25, 0.5]))
-        np.testing.assert_allclose(axes[0].collections[0].get_offsets(), [[2001, 1]])
+        np.testing.assert_allclose(axes[0].collections[0].get_offsets(), [[2001, 2]])
         np.testing.assert_allclose(
             axes[1].collections[0].get_offsets(), [[2001, -0.25]]
         )
@@ -88,5 +114,47 @@ def test_duration_highlights_the_year_tick(native):
                 ax.transData.transform((8, 0))[0]
             )
             assert box.y1 < ax.title.get_window_extent().y0
+    finally:
+        plt.close(fig)
+
+
+@pytest.mark.parametrize("style", [{}, aubergine_style("drawdowns_lines")])
+def test_shading_stops_and_resumes_at_zero_crossings(style):
+    fig, ax = plt.subplots()
+    try:
+        drawdowns_lines(annual([-0.5, 1.5, -0.5]), ax, **style)
+        first, second = ax.collections[0].get_paths()
+        assert first.vertices[:, 0].max() == pytest.approx(1 + 0.5 / 0.75)
+        assert second.vertices[:, 0].min() == pytest.approx(2 + 0.25 / 0.625)
+        assert second.vertices[:, 0].max() == 3
+        assert all(path.vertices[:, 1].max() <= 1e-12 for path in (first, second))
+    finally:
+        plt.close(fig)
+
+
+def test_shading_follows_crossing_paths_and_stops_at_missing_data():
+    fig, axes = plt.subplots(2)
+    try:
+        drawdowns_lines(annual([-0.25, -0.5, 1.5]), axes[0])
+        envelope = axes[0].collections[0].get_paths()[0]
+        # At the intersection the lower boundary is -1/3, not the
+        # straight line connecting the two annual minima.
+        assert envelope.contains_point((1 + 2 / 9, -0.32))
+        assert not envelope.contains_point((1 + 2 / 9, -0.35))
+
+        drawdowns_lines(annual([-0.1, 1, -0.5]), axes[1])
+        first = axes[1].collections[0].get_paths()[0]
+        assert first.vertices[:, 0].max() == pytest.approx(1 + 0.1 / 0.9)
+    finally:
+        plt.close(fig)
+
+
+def test_portfolio_charts_drawdowns_stay_unshaded():
+    fig, ax = plt.subplots()
+    try:
+        drawdowns_lines(
+            annual([-0.5, 1.5]), ax, **portfolio_charts_style("drawdowns_lines")
+        )
+        assert not ax.collections
     finally:
         plt.close(fig)

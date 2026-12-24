@@ -1,3 +1,4 @@
+from itertools import pairwise
 from typing import Any, cast
 
 import numpy as np
@@ -9,6 +10,35 @@ from . import calculations as cal
 from ._axes import resolve_axes
 from ._styling import apply_axes, apply_grid, resolve_style, uses_block
 from .styles import drawdowns_lines_style
+
+
+def _loss_envelope(paths: pd.DataFrame) -> tuple[list[float], list[float]]:
+    """Trace the lowest drawn segment, including crossings between year-ends."""
+    x: list[float] = []
+    y: list[float] = []
+    values = paths.to_numpy()
+    for year, (start, end) in enumerate(pairwise(values)):
+        # A cohort ending here cannot extend into the next interval.
+        active = np.isfinite(end)
+        left, right = start[active], end[active]
+        tied = np.flatnonzero(left == left.min())
+        current = int(tied[right[tied].argmin()])
+        if not x or left[current] != y[-1]:
+            x.append(year)
+            y.append(left[current])
+
+        # Only paths ending lower can overtake the current minimum.
+        while (below := np.flatnonzero(right < right[current])).size:
+            gap = left[below] - left[current]
+            fractions = gap / (gap + (right[current] - right[below]))
+            first = int(fractions.argmin())
+            t = fractions[first]
+            x.append(year + t)
+            y.append(left[current] + t * (right[current] - left[current]))
+            current = int(below[first])
+        x.append(year + 1)
+        y.append(right[current])
+    return x, y
 
 
 def drawdowns_lines(data: pd.Series, ax: Axes | None, **kwargs: Any) -> Axes:
@@ -23,8 +53,10 @@ def drawdowns_lines(data: pd.Series, ax: Axes | None, **kwargs: Any) -> Axes:
         Axes to draw on. With None, use the current axes or create a figure if
         none is open.
     **kwargs
-        Set title, xlabel and ylabel to customize the chart text. Use plot_kw for paths, fill_kw for the loss envelope,
-        reference_kw for extrema and stat_text_kw for their labels.
+        Set title, xlabel and ylabel to customize the chart text. Use
+        plot_kw for paths, fill_kw for shading between zero and the lowest
+        path, reference_kw for extrema and stat_text_kw for their labels.
+        Shading interpolates zero crossings between annual observations.
 
     Returns
     -------
@@ -49,16 +81,15 @@ def drawdowns_lines(data: pd.Series, ax: Axes | None, **kwargs: Any) -> Axes:
     )
     pf_drawdowns = pd.concat([zeros_row, pf_drawdowns]).reset_index(drop=True)
 
-    # find min return for each year
-    pf_mins = pf_drawdowns.min(axis=1).reset_index(drop=True)
-    # select only negs for fill between
-    pf_negs = pf_mins[pf_mins <= 0]
-
     # --- CHART
     loss = palette.get("negative")
     ax.plot(pf_drawdowns, **block("plot_kw", color=palette.get("positive")))
-    if uses_block(kwargs, "fill_kw"):
-        ax.fill_between(pf_negs.index, pf_negs, **block("fill_kw", color=loss))
+    if uses_block(kwargs, "fill_kw") and not pf_drawdowns.empty:
+        years_fill, losses = _loss_envelope(pf_drawdowns)
+        fill = block("fill_kw", color=loss)
+        fill.setdefault("where", np.asarray(losses) <= 0)
+        fill.setdefault("interpolate", True)
+        ax.fill_between(years_fill, losses, **fill)
 
     max_length = lengths.max()
     max_depth = depths.min()
@@ -66,7 +97,7 @@ def drawdowns_lines(data: pd.Series, ax: Axes | None, **kwargs: Any) -> Axes:
     ax.axvline(max_length, **reference)
     ax.axhline(max_depth, **reference)
 
-    x = pf_mins.idxmin() if len(pf_drawdowns.columns) else 0
+    x = pf_drawdowns.min(axis=1).idxmin() if len(pf_drawdowns.columns) else 0
     label = block("stat_text_kw", horizontalalignment="center", box_color=loss)
     ax.text(
         cast(int, x),

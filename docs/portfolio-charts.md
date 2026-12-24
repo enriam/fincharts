@@ -36,7 +36,7 @@ How much financial pain can you bear? And for how long? This is what investors h
 
 In the "Years Invested" view each line represents the drawdown of one starting year without specifying which, and shows the depth as well as the length of such drawdown.
 
-In the "Start Year" view you can see the same info by each starting year. To measure this pain, we use the [Ulcer Index](https://www.tangotools.com/ui/ui.htm), which takes into account both the losses and their duration. The drawdown lasts through the last observed year in which the portfolio is below its initial value.
+In the "Start Year" view you can see the same info by each starting year. To measure this pain, we use the [Ulcer Index](https://www.tangotools.com/ui/ui.htm), which takes into account both the losses and their duration. Both views count the recovery year after the last loss if observed. Open losses count only through the final observation.
 
 **Dispersion**
 We often use the annualized return (or CAGR) of a portfolio to get an approximate idea of what we can earn from an investment. But how reliable is that expectation?

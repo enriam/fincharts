@@ -54,7 +54,7 @@ For example, set `style["bar_kw"]["width"] = 0.6` before plotting to narrow
 the bars. Other charts and global Matplotlib settings stay unchanged.
 
 PortfolioCharts uses dark gray labels, light gray guides and tick labels
-without tick marks. Drawdown paths are red. Only `withdrawal_rates_lines`
+without tick marks. Drawdown paths are red and unshaded. Only `withdrawal_rates_lines`
 shades the area below the minimum trajectory, using the neutral green.
 The design draws on [Portfolio Charts](https://portfoliocharts.com/charts/rolling-returns/).
 
@@ -164,7 +164,7 @@ styles and geometry to consider during migration.
 | `cagr_trend`, `size_growth`, `value_growth`, `rolling_returns` | `scatter_kw` → endpoint markers |
 | `size_growth` | `reference_kw` → initial capital baseline |
 | `dispersion` | `plot_kw` → cohort lines, `highlight_kw` → constant CAGR path, `stat_text_kw` → statistics, `fill_kw` → bands, `grid_kw` → grid including minor y ticks unless `which` is set |
-| `drawdowns_lines` | `plot_kw` → losses by cohort, `fill_kw` → envelope, `grid_kw` → grid, `reference_kw` → extrema, `stat_text_kw` → labels |
+| `drawdowns_lines` | `plot_kw` → losses by cohort, `fill_kw` → [loss envelope with interpolated zero crossings](charts/drawdowns.md#by-years-since-the-first-loss), `grid_kw` → grid, `reference_kw` → extrema, `stat_text_kw` → labels |
 | `drawdowns_bars` | `suptitle_kw` → shared figure title instead of `title_kw`, `bar_kw` and `scatter_kw` → both panels, `reference_kw` and `guide_text_kw` → guides, `summary_kw` → statistics |
 | `invest_target_lines` | `plot_kw` → paths through the first hit, `scatter_kw` → endpoints, `reference_kw` → target, `fill_kw` → area above target, `stat_text_kw` → hit count, `grid_kw` → grid |
 | `invest_target_bars` | `bar_kw` → years to target, `scatter_kw` → endpoints, `reference_kw` and `guide_text_kw` → guides, `summary_kw` → statistics |
